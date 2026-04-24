@@ -4,7 +4,7 @@ import '../models/gastos_model.dart';
 
 class GastosRemoteService {
   final CollectionReference<Map<String, dynamic>> _movimientosRef =
-      FirebaseFirestore.instance.collection('movimientos');
+      FirebaseFirestore.instance.collection('Tomas');
 
   Future<void> upsertMovimiento(GastosModel movimiento) async {
     if (movimiento.id == null) return;
