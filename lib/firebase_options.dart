@@ -50,19 +50,21 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyAXiou5tGXdzbfNFR1eia-RyYH3nO_UEiU',
-    appId: '1:71572666240:web:d42a1173a83186708db365',
-    messagingSenderId: '71572666240',
-    projectId: 't1xg0-flutter',
-    authDomain: 't1xg0-flutter.firebaseapp.com',
-    storageBucket: 't1xg0-flutter.firebasestorage.app',
+    apiKey: 'AIzaSyAvafnzCL8Ft62CWCpZKDOMs_logdqKo3I',
+    appId: '1:167790922882:web:c8e5185cb809472076389b',
+    messagingSenderId: '167790922882',
+    projectId: 'aplicacioncita-3cd65',
+    authDomain: 'aplicacioncita-3cd65.firebaseapp.com',
+    storageBucket: 'aplicacioncita-3cd65.firebasestorage.app',
+    measurementId: 'G-TWLDQ0W4QY',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyAwRlKx3RjGj227yEcbF5jWiMJ_V56X3pI',
-    appId: '1:71572666240:android:48cbd89e3ed803128db365',
-    messagingSenderId: '71572666240',
-    projectId: 't1xg0-flutter',
-    storageBucket: 't1xg0-flutter.firebasestorage.app',
+    apiKey: 'AIzaSyByCeBD495B3lkRn90QmeldzjzMp2y8dyM',
+    appId: '1:167790922882:android:286c5e325687ecd276389b',
+    messagingSenderId: '167790922882',
+    projectId: 'aplicacioncita-3cd65',
+    storageBucket: 'aplicacioncita-3cd65.firebasestorage.app',
   );
+
 }

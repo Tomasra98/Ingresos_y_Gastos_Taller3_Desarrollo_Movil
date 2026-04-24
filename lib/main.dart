@@ -10,13 +10,11 @@ import 'services/task_repository.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   final database = AppDatabase();
-  final remoteService = TaskRemoteService();
-  final repository = TaskRepository(
+  final remoteService = GastosRemoteService();
+  final repository = GastosRepository(
     localDb: database,
     remoteService: remoteService,
   );
@@ -25,19 +23,16 @@ Future<void> main() async {
 }
 
 class MyApp extends StatelessWidget {
-  final TaskRepository repository;
+  final GastosRepository repository;
 
-  const MyApp({
-    super.key,
-    required this.repository,
-  });
+  const MyApp({super.key, required this.repository});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Task App Firebase',
-      home: TasksPage(repository: repository),
+      title: 'Ingresos y Gastos',
+      home: GastosPage(repository: repository),
     );
   }
 }

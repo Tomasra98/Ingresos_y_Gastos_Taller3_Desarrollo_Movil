@@ -1,96 +1,110 @@
 import 'package:flutter/foundation.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_core/firebase_core.dart';
 
 import '../data/app_database.dart';
-import '../models/task_model.dart';
+import '../models/gastos_model.dart';
 import 'task_remote_service.dart';
 
-class TaskRepository {
+class GastosRepository {
   final AppDatabase localDb;
-  final TaskRemoteService remoteService;
+  final GastosRemoteService remoteService;
 
-  TaskRepository({
-    required this.localDb,
-    required this.remoteService,
-  });
+  GastosRepository({required this.localDb, required this.remoteService});
 
-  Stream<List<TaskModel>> watchTasks() {
-    return localDb.watchTasks();
+  void _logSyncError(String operation, Object error) {
+    final projectId = Firebase.app().options.projectId;
+
+    if (error is FirebaseException) {
+      if (error.code == 'not-found') {
+        debugPrint(
+          'Firestore no esta inicializado en el proyecto "$projectId". '
+          'Crea Firestore Database (modo Native) en Firebase Console. '
+          'Operacion: $operation. Error: ${error.message}',
+        );
+        return;
+      }
+
+      if (error.code == 'permission-denied') {
+        debugPrint(
+          'Firestore rechazo permisos en "$projectId". '
+          'Revisa reglas de seguridad. Operacion: $operation. '
+          'Error: ${error.message}',
+        );
+        return;
+      }
+
+      debugPrint(
+        'FirebaseException en "$projectId" durante $operation. '
+        'Code: ${error.code}. Message: ${error.message}',
+      );
+      return;
+    }
+
+    debugPrint(
+      'Error sincronizando en "$projectId" durante $operation: $error',
+    );
+  }
+
+  Stream<List<GastosModel>> watchMovimientos() {
+    return localDb.watchMovimientos();
   }
 
   Future<void> loadInitialData() async {
     await refreshFromRemote();
-    await syncPendingTasks();
+    await syncPendingMovimientos();
   }
 
-  Future<void> addTask({
+  Future<void> addMovimiento({
     required String title,
+    required String type,
+    required double monto,
     required String description,
   }) async {
-    final localTask = TaskModel(
+    final localMovimiento = GastosModel(
       title: title,
+      type: type,
+      monto: monto,
       description: description,
-      completed: false,
       updatedAt: DateTime.now(),
       pendingSync: true,
     );
 
-    final insertedTask = await localDb.insertTask(localTask);
+    final insertedMovimiento = await localDb.insertMovimiento(localMovimiento);
 
     try {
-      await remoteService.upsertTask(insertedTask);
-      if (insertedTask.id != null) {
-        await localDb.markAsSynced(insertedTask.id!);
+      await remoteService.upsertMovimiento(insertedMovimiento);
+      if (insertedMovimiento.id != null) {
+        await localDb.markAsSynced(insertedMovimiento.id!);
       }
     } catch (e) {
-      debugPrint('Error syncing new task to Firebase: $e');
-    }
-  }
-
-  Future<void> toggleTask(TaskModel task) async {
-    if (task.id == null) return;
-
-    await localDb.toggleCompleted(
-      id: task.id!,
-      completed: !task.completed,
-    );
-
-    try {
-      final updatedTask = task.copyWith(
-        completed: !task.completed,
-        updatedAt: DateTime.now(),
-        pendingSync: true,
-      );
-
-      await remoteService.upsertTask(updatedTask);
-      await localDb.markAsSynced(task.id!);
-    } catch (e) {
-      debugPrint('Error syncing toggled task to Firebase: $e');
+      _logSyncError('addMovimiento', e);
     }
   }
 
   Future<void> refreshFromRemote() async {
     try {
-      final remoteTasks = await remoteService.fetchTasks();
+      final remoteMovimientos = await remoteService.fetchMovimientos();
 
-      for (final task in remoteTasks) {
-        await localDb.upsertFromRemote(task);
+      for (final movimiento in remoteMovimientos) {
+        await localDb.upsertFromRemote(movimiento);
       }
     } catch (e) {
-      debugPrint('Error fetching tasks from Firebase: $e');
+      _logSyncError('refreshFromRemote', e);
     }
   }
 
-  Future<void> syncPendingTasks() async {
-    final pendingTasks = await localDb.getPendingTasks();
+  Future<void> syncPendingMovimientos() async {
+    final pendingMovimientos = await localDb.getPendingMovimientos();
 
-    for (final task in pendingTasks) {
+    for (final movimiento in pendingMovimientos) {
       try {
-        await remoteService.upsertTask(task);
-        if (task.id != null) {
-          await localDb.markAsSynced(task.id!);
+        await remoteService.upsertMovimiento(movimiento);
+        if (movimiento.id != null) {
+          await localDb.markAsSynced(movimiento.id!);
         }
       } catch (e) {
-        debugPrint('Error sincronizando tarea: $e');
+        _logSyncError('syncPendingMovimientos', e);
       }
     }
   }

@@ -1,33 +1,37 @@
-class TaskModel {
+class GastosModel {
   final int? id;
   final String title;
+  final String type;
+  final double monto;
   final String description;
-  final bool completed;
   final DateTime updatedAt;
   final bool pendingSync;
 
-  const TaskModel({
+  const GastosModel({
     this.id,
     required this.title,
+    required this.type,
+    required this.monto,
     required this.description,
-    required this.completed,
     required this.updatedAt,
     required this.pendingSync,
   });
 
-  TaskModel copyWith({
+  GastosModel copyWith({
     int? id,
     String? title,
+    String? type,
+    double? monto,
     String? description,
-    bool? completed,
     DateTime? updatedAt,
     bool? pendingSync,
   }) {
-    return TaskModel(
+    return GastosModel(
       id: id ?? this.id,
       title: title ?? this.title,
+      type: type ?? this.type,
+      monto: monto ?? this.monto,
       description: description ?? this.description,
-      completed: completed ?? this.completed,
       updatedAt: updatedAt ?? this.updatedAt,
       pendingSync: pendingSync ?? this.pendingSync,
     );
@@ -36,19 +40,26 @@ class TaskModel {
   Map<String, dynamic> toFirestore() {
     return {
       'title': title,
+      'type': type,
+      'monto': monto,
       'description': description,
-      'completed': completed,
       'updatedAt': updatedAt.toIso8601String(),
     };
   }
 
-  factory TaskModel.fromFirestore(Map<String, dynamic> map, {required int id}) {
-    return TaskModel(
+  factory GastosModel.fromFirestore(
+    Map<String, dynamic> map, {
+    required int id,
+  }) {
+    return GastosModel(
       id: id,
       title: map['title'] as String? ?? '',
+      type: map['type'] as String? ?? '',
+      monto: (map['monto'] as num?)?.toDouble() ?? 0.0,
       description: map['description'] as String? ?? '',
-      completed: map['completed'] as bool? ?? false,
-      updatedAt: DateTime.tryParse(map['updatedAt'] as String? ?? '') ?? DateTime.now(),
+      updatedAt:
+          DateTime.tryParse(map['updatedAt'] as String? ?? '') ??
+          DateTime.now(),
       pendingSync: map['pendingSync'] as bool? ?? false,
     );
   }

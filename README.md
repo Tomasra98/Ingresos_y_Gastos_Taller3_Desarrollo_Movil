@@ -10,7 +10,7 @@ A Flutter task management app with **offline-first** architecture. Tasks are sto
 lib/
 ├── main.dart                    # App entry point, dependency wiring
 ├── models/
-│   └── task_model.dart          # Plain Dart model shared across layers
+│   └── gastos_model.dart          # Plain Dart model shared across layers
 ├── data/
 │   └── app_database.dart        # Drift database — tables, queries, streams
 ├── services/
@@ -40,21 +40,21 @@ The UI always reads from the **local Drift database** via a reactive stream (`wa
 
 **Table: `tasks`**
 
-| Column         | Type     | Notes                              |
-|----------------|----------|------------------------------------|
-| `id`           | INTEGER  | Primary key, auto-increment        |
-| `title`        | TEXT     | Required                           |
-| `description`  | TEXT     | Required                           |
-| `completed`    | BOOLEAN  | Default `false`                    |
-| `updated_at`   | DATETIME | Required                           |
-| `pending_sync` | BOOLEAN  | `true` until synced to Firestore   |
+| Column         | Type     | Notes                            |
+| -------------- | -------- | -------------------------------- |
+| `id`           | INTEGER  | Primary key, auto-increment      |
+| `title`        | TEXT     | Required                         |
+| `description`  | TEXT     | Required                         |
+| `completed`    | BOOLEAN  | Default `false`                  |
+| `updated_at`   | DATETIME | Required                         |
+| `pending_sync` | BOOLEAN  | `true` until synced to Firestore |
 
 ---
 
 ## Key dependencies
 
 | Package           | Purpose                                     |
-|-------------------|---------------------------------------------|
+| ----------------- | ------------------------------------------- |
 | `drift`           | Type-safe SQLite ORM with reactive streams  |
 | `drift_flutter`   | Platform-aware Drift setup for Flutter      |
 | `firebase_core`   | Firebase initialization                     |
@@ -70,10 +70,11 @@ The UI always reads from the **local Drift database** via a reactive stream (`wa
 1. Create a Firebase project at [console.firebase.google.com](https://console.firebase.google.com)
 2. Add your target platform (Android / iOS / Web) via **Project Settings → Add app**
 3. Run FlutterFire CLI to regenerate `lib/firebase_options.dart`:
-   ```bash
+   ````bash
    dart pub global activate flutterfire_cli
    flutterfire configure
-   ```
+   ```E
+   ````
 4. In Firestore, create a collection named **`tasks`**. For development, open rules can be used:
    ```
    rules_version = '2';
@@ -96,10 +97,10 @@ The UI always reads from the **local Drift database** via a reactive stream (`wa
 
 Running on Chrome requires two binary files in `web/`:
 
-| File                       | Purpose                          |
-|----------------------------|----------------------------------|
-| `web/sqlite3.wasm`         | SQLite compiled to WebAssembly   |
-| `web/drift_worker.dart.js` | Compiled Drift web worker        |
+| File                       | Purpose                        |
+| -------------------------- | ------------------------------ |
+| `web/sqlite3.wasm`         | SQLite compiled to WebAssembly |
+| `web/drift_worker.dart.js` | Compiled Drift web worker      |
 
 Generate them from the project root:
 
@@ -154,12 +155,12 @@ dart run build_runner build --delete-conflicting-outputs
 
 ## Sync behavior
 
-| Action           | Local DB           | Firestore                                        |
-|------------------|--------------------|--------------------------------------------------|
-| Add task         | Insert immediately | Pushed immediately (failure silently ignored)    |
-| Toggle completed | Update immediately | Pushed immediately (failure silently ignored)    |
-| App start        | Stream from local  | Remote tasks pulled and upserted into local DB   |
-| Pull-to-refresh  | Updated from remote| Fetched and upserted locally                     |
+| Action           | Local DB            | Firestore                                      |
+| ---------------- | ------------------- | ---------------------------------------------- |
+| Add task         | Insert immediately  | Pushed immediately (failure silently ignored)  |
+| Toggle completed | Update immediately  | Pushed immediately (failure silently ignored)  |
+| App start        | Stream from local   | Remote tasks pulled and upserted into local DB |
+| Pull-to-refresh  | Updated from remote | Fetched and upserted locally                   |
 
 Tasks with `pendingSync = true` display a **"Sync pendiente"** chip in the UI. Once successfully pushed to Firestore, they are marked as synced (`pending_sync = false`).
 

@@ -1,30 +1,45 @@
 import 'package:flutter/material.dart';
 
-class TaskFormResult {
+class MovimientoFormResult {
   final String title;
+  final String type;
+  final double monto;
   final String description;
 
-  const TaskFormResult({
+  const MovimientoFormResult({
     required this.title,
+    required this.type,
+    required this.monto,
     required this.description,
   });
 }
 
-class TaskFormDialog extends StatefulWidget {
-  const TaskFormDialog({super.key});
+class MovimientoFormDialog extends StatefulWidget {
+  const MovimientoFormDialog({super.key});
 
   @override
-  State<TaskFormDialog> createState() => _TaskFormDialogState();
+  State<MovimientoFormDialog> createState() => _MovimientoFormDialogState();
 }
 
-class _TaskFormDialogState extends State<TaskFormDialog> {
-  final _titleController = TextEditingController();
+class _MovimientoFormDialogState extends State<MovimientoFormDialog> {
+  final _montoController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
+  String _selectedType = 'gasto';
+
+  static const _categories = [
+    'comida',
+    'transporte',
+    'ocio',
+    'salud',
+    'hogar',
+    'otros',
+  ];
+  String _selectedCategory = 'comida';
 
   @override
   void dispose() {
-    _titleController.dispose();
+    _montoController.dispose();
     _descriptionController.dispose();
     super.dispose();
   }
@@ -32,10 +47,17 @@ class _TaskFormDialogState extends State<TaskFormDialog> {
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
 
+    final monto = double.tryParse(
+      _montoController.text.trim().replaceAll(',', '.'),
+    );
+    if (monto == null || monto <= 0) return;
+
     Navigator.pop(
       context,
-      TaskFormResult(
-        title: _titleController.text.trim(),
+      MovimientoFormResult(
+        title: _selectedCategory,
+        type: _selectedType,
+        monto: monto,
         description: _descriptionController.text.trim(),
       ),
     );
@@ -44,20 +66,59 @@ class _TaskFormDialogState extends State<TaskFormDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Nueva tarea'),
+      title: const Text('Nuevo movimiento'),
       content: Form(
         key: _formKey,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            DropdownButtonFormField<String>(
+              value: _selectedType,
+              decoration: const InputDecoration(labelText: 'Tipo'),
+              items: const [
+                DropdownMenuItem(value: 'ingreso', child: Text('Ingreso')),
+                DropdownMenuItem(value: 'gasto', child: Text('Gasto')),
+              ],
+              onChanged: (value) {
+                if (value != null) {
+                  setState(() => _selectedType = value);
+                }
+              },
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              value: _selectedCategory,
+              decoration: const InputDecoration(labelText: 'Categoria'),
+              items: _categories
+                  .map(
+                    (category) => DropdownMenuItem(
+                      value: category,
+                      child: Text(category),
+                    ),
+                  )
+                  .toList(),
+              onChanged: (value) {
+                if (value != null) {
+                  setState(() => _selectedCategory = value);
+                }
+              },
+            ),
+            const SizedBox(height: 12),
             TextFormField(
-              controller: _titleController,
+              controller: _montoController,
               decoration: const InputDecoration(
-                labelText: 'Título',
+                labelText: 'Monto',
+                prefixText: r'$ ',
+              ),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
               ),
               validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return 'Ingrese un título';
+                final monto = double.tryParse(
+                  (value ?? '').trim().replaceAll(',', '.'),
+                );
+                if (monto == null || monto <= 0) {
+                  return 'Ingrese un monto valido';
                 }
                 return null;
               },
@@ -65,9 +126,7 @@ class _TaskFormDialogState extends State<TaskFormDialog> {
             const SizedBox(height: 12),
             TextFormField(
               controller: _descriptionController,
-              decoration: const InputDecoration(
-                labelText: 'Descripción',
-              ),
+              decoration: const InputDecoration(labelText: 'Descripcion'),
               maxLines: 3,
             ),
           ],
@@ -78,10 +137,7 @@ class _TaskFormDialogState extends State<TaskFormDialog> {
           onPressed: () => Navigator.pop(context),
           child: const Text('Cancelar'),
         ),
-        ElevatedButton(
-          onPressed: _submit,
-          child: const Text('Guardar'),
-        ),
+        ElevatedButton(onPressed: _submit, child: const Text('Guardar')),
       ],
     );
   }

@@ -3,11 +3,12 @@
 part of 'app_database.dart';
 
 // ignore_for_file: type=lint
-class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
+class $MovimientosTable extends Movimientos
+    with TableInfo<$MovimientosTable, Movimiento> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $TasksTable(this.attachedDatabase, [this._alias]);
+  $MovimientosTable(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
@@ -30,6 +31,24 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _typeMeta = const VerificationMeta('type');
+  @override
+  late final GeneratedColumn<String> type = GeneratedColumn<String>(
+    'type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _montoMeta = const VerificationMeta('monto');
+  @override
+  late final GeneratedColumn<double> monto = GeneratedColumn<double>(
+    'monto',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _descriptionMeta = const VerificationMeta(
     'description',
   );
@@ -40,21 +59,6 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-  );
-  static const VerificationMeta _completedMeta = const VerificationMeta(
-    'completed',
-  );
-  @override
-  late final GeneratedColumn<bool> completed = GeneratedColumn<bool>(
-    'completed',
-    aliasedName,
-    false,
-    type: DriftSqlType.bool,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("completed" IN (0, 1))',
-    ),
-    defaultValue: const Constant(false),
   );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
@@ -86,8 +90,9 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
   List<GeneratedColumn> get $columns => [
     id,
     title,
+    type,
+    monto,
     description,
-    completed,
     updatedAt,
     pendingSync,
   ];
@@ -95,10 +100,10 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'tasks';
+  static const String $name = 'movimientos';
   @override
   VerificationContext validateIntegrity(
-    Insertable<Task> instance, {
+    Insertable<Movimiento> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -114,6 +119,22 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
     } else if (isInserting) {
       context.missing(_titleMeta);
     }
+    if (data.containsKey('type')) {
+      context.handle(
+        _typeMeta,
+        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_typeMeta);
+    }
+    if (data.containsKey('monto')) {
+      context.handle(
+        _montoMeta,
+        monto.isAcceptableOrUnknown(data['monto']!, _montoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_montoMeta);
+    }
     if (data.containsKey('description')) {
       context.handle(
         _descriptionMeta,
@@ -124,12 +145,6 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
       );
     } else if (isInserting) {
       context.missing(_descriptionMeta);
-    }
-    if (data.containsKey('completed')) {
-      context.handle(
-        _completedMeta,
-        completed.isAcceptableOrUnknown(data['completed']!, _completedMeta),
-      );
     }
     if (data.containsKey('updated_at')) {
       context.handle(
@@ -154,9 +169,9 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Task map(Map<String, dynamic> data, {String? tablePrefix}) {
+  Movimiento map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return Task(
+    return Movimiento(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}id'],
@@ -165,13 +180,17 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
         DriftSqlType.string,
         data['${effectivePrefix}title'],
       )!,
+      type: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}type'],
+      )!,
+      monto: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}monto'],
+      )!,
       description: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}description'],
-      )!,
-      completed: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}completed'],
       )!,
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
@@ -185,23 +204,25 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
   }
 
   @override
-  $TasksTable createAlias(String alias) {
-    return $TasksTable(attachedDatabase, alias);
+  $MovimientosTable createAlias(String alias) {
+    return $MovimientosTable(attachedDatabase, alias);
   }
 }
 
-class Task extends DataClass implements Insertable<Task> {
+class Movimiento extends DataClass implements Insertable<Movimiento> {
   final int id;
   final String title;
+  final String type;
+  final double monto;
   final String description;
-  final bool completed;
   final DateTime updatedAt;
   final bool pendingSync;
-  const Task({
+  const Movimiento({
     required this.id,
     required this.title,
+    required this.type,
+    required this.monto,
     required this.description,
-    required this.completed,
     required this.updatedAt,
     required this.pendingSync,
   });
@@ -210,34 +231,37 @@ class Task extends DataClass implements Insertable<Task> {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['title'] = Variable<String>(title);
+    map['type'] = Variable<String>(type);
+    map['monto'] = Variable<double>(monto);
     map['description'] = Variable<String>(description);
-    map['completed'] = Variable<bool>(completed);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     map['pending_sync'] = Variable<bool>(pendingSync);
     return map;
   }
 
-  TasksCompanion toCompanion(bool nullToAbsent) {
-    return TasksCompanion(
+  MovimientosCompanion toCompanion(bool nullToAbsent) {
+    return MovimientosCompanion(
       id: Value(id),
       title: Value(title),
+      type: Value(type),
+      monto: Value(monto),
       description: Value(description),
-      completed: Value(completed),
       updatedAt: Value(updatedAt),
       pendingSync: Value(pendingSync),
     );
   }
 
-  factory Task.fromJson(
+  factory Movimiento.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return Task(
+    return Movimiento(
       id: serializer.fromJson<int>(json['id']),
       title: serializer.fromJson<String>(json['title']),
+      type: serializer.fromJson<String>(json['type']),
+      monto: serializer.fromJson<double>(json['monto']),
       description: serializer.fromJson<String>(json['description']),
-      completed: serializer.fromJson<bool>(json['completed']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       pendingSync: serializer.fromJson<bool>(json['pendingSync']),
     );
@@ -248,36 +272,40 @@ class Task extends DataClass implements Insertable<Task> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'title': serializer.toJson<String>(title),
+      'type': serializer.toJson<String>(type),
+      'monto': serializer.toJson<double>(monto),
       'description': serializer.toJson<String>(description),
-      'completed': serializer.toJson<bool>(completed),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'pendingSync': serializer.toJson<bool>(pendingSync),
     };
   }
 
-  Task copyWith({
+  Movimiento copyWith({
     int? id,
     String? title,
+    String? type,
+    double? monto,
     String? description,
-    bool? completed,
     DateTime? updatedAt,
     bool? pendingSync,
-  }) => Task(
+  }) => Movimiento(
     id: id ?? this.id,
     title: title ?? this.title,
+    type: type ?? this.type,
+    monto: monto ?? this.monto,
     description: description ?? this.description,
-    completed: completed ?? this.completed,
     updatedAt: updatedAt ?? this.updatedAt,
     pendingSync: pendingSync ?? this.pendingSync,
   );
-  Task copyWithCompanion(TasksCompanion data) {
-    return Task(
+  Movimiento copyWithCompanion(MovimientosCompanion data) {
+    return Movimiento(
       id: data.id.present ? data.id.value : this.id,
       title: data.title.present ? data.title.value : this.title,
+      type: data.type.present ? data.type.value : this.type,
+      monto: data.monto.present ? data.monto.value : this.monto,
       description: data.description.present
           ? data.description.value
           : this.description,
-      completed: data.completed.present ? data.completed.value : this.completed,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       pendingSync: data.pendingSync.present
           ? data.pendingSync.value
@@ -287,11 +315,12 @@ class Task extends DataClass implements Insertable<Task> {
 
   @override
   String toString() {
-    return (StringBuffer('Task(')
+    return (StringBuffer('Movimiento(')
           ..write('id: $id, ')
           ..write('title: $title, ')
+          ..write('type: $type, ')
+          ..write('monto: $monto, ')
           ..write('description: $description, ')
-          ..write('completed: $completed, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('pendingSync: $pendingSync')
           ..write(')'))
@@ -300,75 +329,85 @@ class Task extends DataClass implements Insertable<Task> {
 
   @override
   int get hashCode =>
-      Object.hash(id, title, description, completed, updatedAt, pendingSync);
+      Object.hash(id, title, type, monto, description, updatedAt, pendingSync);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is Task &&
+      (other is Movimiento &&
           other.id == this.id &&
           other.title == this.title &&
+          other.type == this.type &&
+          other.monto == this.monto &&
           other.description == this.description &&
-          other.completed == this.completed &&
           other.updatedAt == this.updatedAt &&
           other.pendingSync == this.pendingSync);
 }
 
-class TasksCompanion extends UpdateCompanion<Task> {
+class MovimientosCompanion extends UpdateCompanion<Movimiento> {
   final Value<int> id;
   final Value<String> title;
+  final Value<String> type;
+  final Value<double> monto;
   final Value<String> description;
-  final Value<bool> completed;
   final Value<DateTime> updatedAt;
   final Value<bool> pendingSync;
-  const TasksCompanion({
+  const MovimientosCompanion({
     this.id = const Value.absent(),
     this.title = const Value.absent(),
+    this.type = const Value.absent(),
+    this.monto = const Value.absent(),
     this.description = const Value.absent(),
-    this.completed = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.pendingSync = const Value.absent(),
   });
-  TasksCompanion.insert({
+  MovimientosCompanion.insert({
     this.id = const Value.absent(),
     required String title,
+    required String type,
+    required double monto,
     required String description,
-    this.completed = const Value.absent(),
     required DateTime updatedAt,
     this.pendingSync = const Value.absent(),
   }) : title = Value(title),
+       type = Value(type),
+       monto = Value(monto),
        description = Value(description),
        updatedAt = Value(updatedAt);
-  static Insertable<Task> custom({
+  static Insertable<Movimiento> custom({
     Expression<int>? id,
     Expression<String>? title,
+    Expression<String>? type,
+    Expression<double>? monto,
     Expression<String>? description,
-    Expression<bool>? completed,
     Expression<DateTime>? updatedAt,
     Expression<bool>? pendingSync,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (title != null) 'title': title,
+      if (type != null) 'type': type,
+      if (monto != null) 'monto': monto,
       if (description != null) 'description': description,
-      if (completed != null) 'completed': completed,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (pendingSync != null) 'pending_sync': pendingSync,
     });
   }
 
-  TasksCompanion copyWith({
+  MovimientosCompanion copyWith({
     Value<int>? id,
     Value<String>? title,
+    Value<String>? type,
+    Value<double>? monto,
     Value<String>? description,
-    Value<bool>? completed,
     Value<DateTime>? updatedAt,
     Value<bool>? pendingSync,
   }) {
-    return TasksCompanion(
+    return MovimientosCompanion(
       id: id ?? this.id,
       title: title ?? this.title,
+      type: type ?? this.type,
+      monto: monto ?? this.monto,
       description: description ?? this.description,
-      completed: completed ?? this.completed,
       updatedAt: updatedAt ?? this.updatedAt,
       pendingSync: pendingSync ?? this.pendingSync,
     );
@@ -383,11 +422,14 @@ class TasksCompanion extends UpdateCompanion<Task> {
     if (title.present) {
       map['title'] = Variable<String>(title.value);
     }
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
+    if (monto.present) {
+      map['monto'] = Variable<double>(monto.value);
+    }
     if (description.present) {
       map['description'] = Variable<String>(description.value);
-    }
-    if (completed.present) {
-      map['completed'] = Variable<bool>(completed.value);
     }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
@@ -400,11 +442,12 @@ class TasksCompanion extends UpdateCompanion<Task> {
 
   @override
   String toString() {
-    return (StringBuffer('TasksCompanion(')
+    return (StringBuffer('MovimientosCompanion(')
           ..write('id: $id, ')
           ..write('title: $title, ')
+          ..write('type: $type, ')
+          ..write('monto: $monto, ')
           ..write('description: $description, ')
-          ..write('completed: $completed, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('pendingSync: $pendingSync')
           ..write(')'))
@@ -415,35 +458,38 @@ class TasksCompanion extends UpdateCompanion<Task> {
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
-  late final $TasksTable tasks = $TasksTable(this);
+  late final $MovimientosTable movimientos = $MovimientosTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [tasks];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [movimientos];
 }
 
-typedef $$TasksTableCreateCompanionBuilder =
-    TasksCompanion Function({
+typedef $$MovimientosTableCreateCompanionBuilder =
+    MovimientosCompanion Function({
       Value<int> id,
       required String title,
+      required String type,
+      required double monto,
       required String description,
-      Value<bool> completed,
       required DateTime updatedAt,
       Value<bool> pendingSync,
     });
-typedef $$TasksTableUpdateCompanionBuilder =
-    TasksCompanion Function({
+typedef $$MovimientosTableUpdateCompanionBuilder =
+    MovimientosCompanion Function({
       Value<int> id,
       Value<String> title,
+      Value<String> type,
+      Value<double> monto,
       Value<String> description,
-      Value<bool> completed,
       Value<DateTime> updatedAt,
       Value<bool> pendingSync,
     });
 
-class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
-  $$TasksTableFilterComposer({
+class $$MovimientosTableFilterComposer
+    extends Composer<_$AppDatabase, $MovimientosTable> {
+  $$MovimientosTableFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -460,13 +506,18 @@ class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get description => $composableBuilder(
-    column: $table.description,
+  ColumnFilters<String> get type => $composableBuilder(
+    column: $table.type,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<bool> get completed => $composableBuilder(
-    column: $table.completed,
+  ColumnFilters<double> get monto => $composableBuilder(
+    column: $table.monto,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -481,9 +532,9 @@ class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
   );
 }
 
-class $$TasksTableOrderingComposer
-    extends Composer<_$AppDatabase, $TasksTable> {
-  $$TasksTableOrderingComposer({
+class $$MovimientosTableOrderingComposer
+    extends Composer<_$AppDatabase, $MovimientosTable> {
+  $$MovimientosTableOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -500,13 +551,18 @@ class $$TasksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get description => $composableBuilder(
-    column: $table.description,
+  ColumnOrderings<String> get type => $composableBuilder(
+    column: $table.type,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<bool> get completed => $composableBuilder(
-    column: $table.completed,
+  ColumnOrderings<double> get monto => $composableBuilder(
+    column: $table.monto,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -521,9 +577,9 @@ class $$TasksTableOrderingComposer
   );
 }
 
-class $$TasksTableAnnotationComposer
-    extends Composer<_$AppDatabase, $TasksTable> {
-  $$TasksTableAnnotationComposer({
+class $$MovimientosTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MovimientosTable> {
+  $$MovimientosTableAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -536,13 +592,16 @@ class $$TasksTableAnnotationComposer
   GeneratedColumn<String> get title =>
       $composableBuilder(column: $table.title, builder: (column) => column);
 
+  GeneratedColumn<String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<double> get monto =>
+      $composableBuilder(column: $table.monto, builder: (column) => column);
+
   GeneratedColumn<String> get description => $composableBuilder(
     column: $table.description,
     builder: (column) => column,
   );
-
-  GeneratedColumn<bool> get completed =>
-      $composableBuilder(column: $table.completed, builder: (column) => column);
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
@@ -553,45 +612,50 @@ class $$TasksTableAnnotationComposer
   );
 }
 
-class $$TasksTableTableManager
+class $$MovimientosTableTableManager
     extends
         RootTableManager<
           _$AppDatabase,
-          $TasksTable,
-          Task,
-          $$TasksTableFilterComposer,
-          $$TasksTableOrderingComposer,
-          $$TasksTableAnnotationComposer,
-          $$TasksTableCreateCompanionBuilder,
-          $$TasksTableUpdateCompanionBuilder,
-          (Task, BaseReferences<_$AppDatabase, $TasksTable, Task>),
-          Task,
+          $MovimientosTable,
+          Movimiento,
+          $$MovimientosTableFilterComposer,
+          $$MovimientosTableOrderingComposer,
+          $$MovimientosTableAnnotationComposer,
+          $$MovimientosTableCreateCompanionBuilder,
+          $$MovimientosTableUpdateCompanionBuilder,
+          (
+            Movimiento,
+            BaseReferences<_$AppDatabase, $MovimientosTable, Movimiento>,
+          ),
+          Movimiento,
           PrefetchHooks Function()
         > {
-  $$TasksTableTableManager(_$AppDatabase db, $TasksTable table)
+  $$MovimientosTableTableManager(_$AppDatabase db, $MovimientosTable table)
     : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$TasksTableFilterComposer($db: db, $table: table),
+              $$MovimientosTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$TasksTableOrderingComposer($db: db, $table: table),
+              $$MovimientosTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$TasksTableAnnotationComposer($db: db, $table: table),
+              $$MovimientosTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
                 Value<String> title = const Value.absent(),
+                Value<String> type = const Value.absent(),
+                Value<double> monto = const Value.absent(),
                 Value<String> description = const Value.absent(),
-                Value<bool> completed = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<bool> pendingSync = const Value.absent(),
-              }) => TasksCompanion(
+              }) => MovimientosCompanion(
                 id: id,
                 title: title,
+                type: type,
+                monto: monto,
                 description: description,
-                completed: completed,
                 updatedAt: updatedAt,
                 pendingSync: pendingSync,
               ),
@@ -599,15 +663,17 @@ class $$TasksTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 required String title,
+                required String type,
+                required double monto,
                 required String description,
-                Value<bool> completed = const Value.absent(),
                 required DateTime updatedAt,
                 Value<bool> pendingSync = const Value.absent(),
-              }) => TasksCompanion.insert(
+              }) => MovimientosCompanion.insert(
                 id: id,
                 title: title,
+                type: type,
+                monto: monto,
                 description: description,
-                completed: completed,
                 updatedAt: updatedAt,
                 pendingSync: pendingSync,
               ),
@@ -619,24 +685,27 @@ class $$TasksTableTableManager
       );
 }
 
-typedef $$TasksTableProcessedTableManager =
+typedef $$MovimientosTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
-      $TasksTable,
-      Task,
-      $$TasksTableFilterComposer,
-      $$TasksTableOrderingComposer,
-      $$TasksTableAnnotationComposer,
-      $$TasksTableCreateCompanionBuilder,
-      $$TasksTableUpdateCompanionBuilder,
-      (Task, BaseReferences<_$AppDatabase, $TasksTable, Task>),
-      Task,
+      $MovimientosTable,
+      Movimiento,
+      $$MovimientosTableFilterComposer,
+      $$MovimientosTableOrderingComposer,
+      $$MovimientosTableAnnotationComposer,
+      $$MovimientosTableCreateCompanionBuilder,
+      $$MovimientosTableUpdateCompanionBuilder,
+      (
+        Movimiento,
+        BaseReferences<_$AppDatabase, $MovimientosTable, Movimiento>,
+      ),
+      Movimiento,
       PrefetchHooks Function()
     >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
-  $$TasksTableTableManager get tasks =>
-      $$TasksTableTableManager(_db, _db.tasks);
+  $$MovimientosTableTableManager get movimientos =>
+      $$MovimientosTableTableManager(_db, _db.movimientos);
 }

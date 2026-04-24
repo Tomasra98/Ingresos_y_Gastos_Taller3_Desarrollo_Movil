@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "71572666240",
-    "project_id": "t1xg0-flutter",
-    "storage_bucket": "t1xg0-flutter.firebasestorage.app"
+    "project_number": "167790922882",
+    "project_id": "aplicacioncita-3cd65",
+    "storage_bucket": "aplicacioncita-3cd65.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:71572666240:android:48cbd89e3ed803128db365",
+        "mobilesdk_app_id": "1:167790922882:android:286c5e325687ecd276389b",
         "android_client_info": {
           "package_name": "com.example.task_app_firebase"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyAwRlKx3RjGj227yEcbF5jWiMJ_V56X3pI"
+          "current_key": "AIzaSyByCeBD495B3lkRn90QmeldzjzMp2y8dyM"
         }
       ],
       "services": {

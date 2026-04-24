@@ -1,25 +1,33 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-import '../models/task_model.dart';
+import '../models/gastos_model.dart';
 
-class TaskRemoteService {
-  final CollectionReference<Map<String, dynamic>> _tasksRef =
-      FirebaseFirestore.instance.collection('tasks');
+class GastosRemoteService {
+  final CollectionReference<Map<String, dynamic>> _movimientosRef =
+      FirebaseFirestore.instance.collection('movimientos');
 
-  Future<void> upsertTask(TaskModel task) async {
-    if (task.id == null) return;
+  Future<void> upsertMovimiento(GastosModel movimiento) async {
+    if (movimiento.id == null) return;
 
-    await _tasksRef.doc(task.id.toString()).set(task.toFirestore());
+    await _movimientosRef
+        .doc(movimiento.id.toString())
+        .set(movimiento.toFirestore());
   }
 
-  Future<List<TaskModel>> fetchTasks() async {
-    final snapshot = await _tasksRef.get();
+  Future<List<GastosModel>> fetchMovimientos() async {
+    final snapshot = await _movimientosRef.get();
+    final movimientos = <GastosModel>[];
 
-    return snapshot.docs.map((doc) {
-      return TaskModel.fromFirestore(
-        doc.data(),
-        id: int.parse(doc.id),
-      );
-    }).toList();
+    for (final doc in snapshot.docs) {
+      final parsedId = int.tryParse(doc.id);
+      if (parsedId == null) {
+        // Skip manually-created Firestore docs that don't follow numeric local IDs.
+        continue;
+      }
+
+      movimientos.add(GastosModel.fromFirestore(doc.data(), id: parsedId));
+    }
+
+    return movimientos;
   }
 }
